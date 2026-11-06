@@ -79,6 +79,14 @@ body {
     grid-column: span 2;
 }
 
+/* Decimal key stays the same size as digit keys */
+#decimal {
+    width: 60px;
+    height: 50px;
+    font-size: 22px;
+    font-weight: 700;
+}
+
 /* M KEYS */
 #mkeys {
 
