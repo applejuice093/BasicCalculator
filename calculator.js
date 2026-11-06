@@ -22,6 +22,7 @@
   "use strict";
 
   const OPERATORS = "+-*/";
+  const MAX_EXPRESSION_LENGTH = 32;
 
   /** Thrown when an expression divides by zero (eval() returned Infinity). */
   class DivisionByZeroError extends Error {
@@ -101,6 +102,9 @@
     for (let i = 1; i < terms.length; i += 2) {
       result = terms[i] === "+" ? result + terms[i + 1] : result - terms[i + 1];
     }
+    if (!Number.isFinite(result)) {
+      throw new Error("Result out of range");
+    }
     return result;
   }
 
@@ -111,6 +115,9 @@
    * @returns {string}
    */
   function formatResult(value) {
+    if (!Number.isFinite(value)) {
+      throw new Error("Non-finite result");
+    }
     return String(parseFloat(value.toPrecision(12)));
   }
 
@@ -135,6 +142,7 @@
    */
   function appendDigit(current, digit, startFresh = false) {
     if (startFresh || isMessage(current)) return digit;
+    if (current.length >= MAX_EXPRESSION_LENGTH) return current;
     return current + digit;
   }
 
@@ -154,14 +162,65 @@
     if (current === "") return operator === "-" ? "-" : "";
 
     const last = current.slice(-1);
-    if (!OPERATORS.includes(last)) return current + operator;
+    if (!OPERATORS.includes(last)) {
+      if (current.length >= MAX_EXPRESSION_LENGTH) return current;
+      return current + operator;
+    }
     if (operator === "-" && (last === "*" || last === "/")) {
+      if (current.length >= MAX_EXPRESSION_LENGTH) return current;
       return current + operator;
     }
 
     // Swap the trailing operator(s) for the new one, e.g. "2*-" → "2+".
     const base = current.replace(/[+\-*/]+$/, "");
     return base === "" ? current : base + operator;
+  }
+
+  /**
+   * True when the number currently being typed already contains a
+   * decimal point (the segment after the last binary operator).
+   * @param {string} current
+   * @returns {boolean}
+   */
+  function currentSegmentHasDecimal(current) {
+    for (let i = current.length - 1; i >= 0; i--) {
+      const ch = current[i];
+      if (ch === "+" || ch === "*" || ch === "/") {
+        return current.slice(i + 1).includes(".");
+      }
+      if (ch === "-") {
+        if (i === 0) return current.includes(".");
+        const prev = current[i - 1];
+        if (OPERATORS.includes(prev)) continue; // unary minus
+        return current.slice(i + 1).includes(".");
+      }
+    }
+    return current.includes(".");
+  }
+
+  /**
+   * Text after pressing the decimal-point key.
+   * → empty / message / just-evaluated → "0."
+   * → after an operator → append "0."
+   * → otherwise append "." only if this number has no decimal yet
+   * @param {string} current display text
+   * @param {boolean} [startFresh] true right after a calculation
+   * @returns {string}
+   */
+  function appendDecimal(current, startFresh = false) {
+    if (startFresh || isMessage(current) || current === "") {
+      return "0.";
+    }
+
+    const last = current.slice(-1);
+    if (OPERATORS.includes(last)) {
+      if (current.length + 2 > MAX_EXPRESSION_LENGTH) return current;
+      return current + "0.";
+    }
+
+    if (currentSegmentHasDecimal(current)) return current;
+    if (current.length >= MAX_EXPRESSION_LENGTH) return current;
+    return current + ".";
   }
 
   /**
@@ -176,6 +235,7 @@
 
   return {
     OPERATORS,
+    MAX_EXPRESSION_LENGTH,
     DivisionByZeroError,
     tokenize,
     evaluate,
@@ -183,6 +243,7 @@
     isMessage,
     appendDigit,
     appendOperator,
+    appendDecimal,
     backspace,
   };
 });

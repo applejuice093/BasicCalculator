@@ -7,24 +7,28 @@ JavaScript with no frameworks and no build step.
 
 - Addition, subtraction, multiplication and division with normal operator
   precedence (`12+3*4` = `24`)
+- Decimal numbers via the **.** key (`1.5+2.5`, `0.1+0.2`)
 - Negative numbers (`-5+3`, `2*-3`)
+- Expressions are capped at **32 characters** so the display cannot grow forever
 - **C** clears the display and **⌫** deletes the last character
-- Keyboard support: `0`-`9`, `+ - * /`, `Enter` or `=` to calculate,
-  `Backspace` to delete, `Escape` to clear
+- Keyboard support: `0`-`9`, `.` (including NumpadDecimal), `+ - * /`,
+  `Enter` or `=` to calculate, `Backspace` to delete, `Escape` to clear
 - Friendly errors: `Can't divide by 0` and `Error` for incomplete expressions
 - Results are rounded so `10/3` shows `3.33333333333`, not
   `3.3333333333333335`
 - Scales down on small phone screens
+- Keypad buttons use `type="button"` and visible `:focus-visible` outlines
 
 ## Run it
 
 There is nothing to install. Either:
 
 - open `index.html` directly in a browser, or
-- serve the folder locally, for example:
+- serve the folder locally:
 
   ```bash
-  python3 -m http.server 8000
+  npm start
+  # runs: python3 -m http.server 8000
   # then visit http://localhost:8000
   ```
 
@@ -32,11 +36,12 @@ There is nothing to install. Either:
 
 | File | Purpose |
 | --- | --- |
-| `index.html` | Page layout: display, number keys and operator keys |
-| `Calc.css` | Styling and the small-screen layout |
+| `index.html` | Page layout: display, number keys, decimal key and operator keys |
+| `Calc.css` | Styling, focus outlines and the small-screen layout |
 | `calculator.js` | Pure calculation logic (parsing, evaluating, input rules). No DOM code, so it can be tested in Node |
 | `Calc.js` | Connects the buttons and keyboard to `calculator.js` and updates the display |
-| `test/calculator.test.js` | Unit tests for `calculator.js` |
+| `test/calculator.test.js` | Unit tests for `calculator.js` (21 tests) |
+| `LICENSE` | MIT License |
 
 ## How it works
 
@@ -46,6 +51,9 @@ and operators (`tokenize`), then evaluates it in two passes: first `*` and
 accepted, and numbers like `010` are read as ten (`eval()` would have read
 them as the octal number 8).
 
+`appendDecimal` starts a fresh number with `0.` and refuses a second `.`
+inside the same number segment (after the last operator).
+
 ## Tests
 
 The tests use Node's built-in test runner, so no packages are needed
@@ -54,3 +62,5 @@ The tests use Node's built-in test runner, so no packages are needed
 ```bash
 npm test
 ```
+
+All **21** tests should pass.

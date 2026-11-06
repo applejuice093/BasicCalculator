@@ -79,6 +79,14 @@ body {
     grid-column: span 2;
 }
 
+/* Decimal key stays the same size as digit keys */
+#decimal {
+    width: 60px;
+    height: 50px;
+    font-size: 22px;
+    font-weight: 700;
+}
+
 /* M KEYS */
 #mkeys {
 
@@ -131,7 +139,17 @@ button:active {
 }
 
 /* KEYBOARD FOCUS (visible when tabbing through the buttons) */
+button:focus {
+    outline: none;
+}
+
 button:focus-visible {
+    outline: 3px solid #1e90ff;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px #fff, 0 0 0 5px #1e90ff;
+}
+
+#res:focus-visible {
     outline: 3px solid #1e90ff;
     outline-offset: 2px;
 }

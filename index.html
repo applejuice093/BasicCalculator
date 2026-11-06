@@ -3,7 +3,12 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Calculator</title>
+    <meta
+      name="description"
+      content="A small browser calculator for addition, subtraction, multiplication and division. Keyboard-friendly and works offline."
+    />
+    <meta name="theme-color" content="#808080" />
+    <title>Basic Calculator</title>
     <link rel="stylesheet" href="Calc.css" />
   </head>
 
@@ -23,21 +28,28 @@
       <div id="keypad" role="group" aria-label="Calculator keypad">
         <!-- NUMBER KEYS -->
         <div id="keys">
-          <button>1</button><button>2</button><button>3</button
-          ><button>4</button> <button>5</button><button>6</button
-          ><button>7</button><button>8</button> <button>9</button
-          ><button>0</button>
-          <button id="calc">Calculate</button>
-          <button id="clear" class="wide" aria-label="Clear">C</button>
-          <button id="back" class="wide" aria-label="Backspace">&#9003;</button>
+          <button type="button">1</button>
+          <button type="button">2</button>
+          <button type="button">3</button>
+          <button type="button">4</button>
+          <button type="button">5</button>
+          <button type="button">6</button>
+          <button type="button">7</button>
+          <button type="button">8</button>
+          <button type="button">9</button>
+          <button type="button">0</button>
+          <button type="button" id="decimal" aria-label="Decimal point">.</button>
+          <button type="button" id="calc">Calculate</button>
+          <button type="button" id="clear" class="wide" aria-label="Clear">C</button>
+          <button type="button" id="back" class="wide" aria-label="Backspace">&#9003;</button>
         </div>
 
         <!-- M KEYS -->
         <div id="mkeys">
-          <button id="add" aria-label="Plus">+</button>
-          <button id="sub" aria-label="Minus">-</button>
-          <button id="multi" aria-label="Multiply">*</button>
-          <button id="div" aria-label="Divide">/</button>
+          <button type="button" id="add" aria-label="Plus">+</button>
+          <button type="button" id="sub" aria-label="Minus">-</button>
+          <button type="button" id="multi" aria-label="Multiply">*</button>
+          <button type="button" id="div" aria-label="Divide">/</button>
         </div>
       </div>
     </div>
