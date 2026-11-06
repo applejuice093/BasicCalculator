@@ -165,6 +165,51 @@
   }
 
   /**
+   * True when the number currently being typed already contains a
+   * decimal point (the segment after the last binary operator).
+   * @param {string} current
+   * @returns {boolean}
+   */
+  function currentSegmentHasDecimal(current) {
+    for (let i = current.length - 1; i >= 0; i--) {
+      const ch = current[i];
+      if (ch === "+" || ch === "*" || ch === "/") {
+        return current.slice(i + 1).includes(".");
+      }
+      if (ch === "-") {
+        if (i === 0) return current.includes(".");
+        const prev = current[i - 1];
+        if (OPERATORS.includes(prev)) continue; // unary minus
+        return current.slice(i + 1).includes(".");
+      }
+    }
+    return current.includes(".");
+  }
+
+  /**
+   * Text after pressing the decimal-point key.
+   * → empty / message / just-evaluated → "0."
+   * → after an operator → append "0."
+   * → otherwise append "." only if this number has no decimal yet
+   * @param {string} current display text
+   * @param {boolean} [startFresh] true right after a calculation
+   * @returns {string}
+   */
+  function appendDecimal(current, startFresh = false) {
+    if (startFresh || isMessage(current) || current === "") {
+      return "0.";
+    }
+
+    const last = current.slice(-1);
+    if (OPERATORS.includes(last)) {
+      return current + "0.";
+    }
+
+    if (currentSegmentHasDecimal(current)) return current;
+    return current + ".";
+  }
+
+  /**
    * Text after pressing backspace: drop the last character,
    * or clear the display entirely if it shows an error message.
    * @param {string} current display text
@@ -183,6 +228,7 @@
     isMessage,
     appendDigit,
     appendOperator,
+    appendDecimal,
     backspace,
   };
 });
