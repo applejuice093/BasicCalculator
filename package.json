@@ -4,7 +4,8 @@
   "description": "A small browser calculator built with plain HTML, CSS and JavaScript.",
   "private": true,
   "scripts": {
-    "test": "node --test test/"
+    "start": "python3 -m http.server 8000",
+    "test": "node --test test/calculator.test.js"
   },
   "engines": {
     "node": ">=18"
