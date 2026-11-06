@@ -8,7 +8,9 @@ const {
   formatResult,
   appendDigit,
   appendOperator,
+  appendDecimal,
   backspace,
+  MAX_EXPRESSION_LENGTH,
   DivisionByZeroError,
 } = require("../calculator.js");
 
@@ -87,4 +89,56 @@ test("backspace removes one character or clears a message", () => {
   assert.equal(backspace("12+"), "12");
   assert.equal(backspace(""), "");
   assert.equal(backspace("Error"), "");
+});
+
+
+test("appendDecimal starts 0. on empty, message or fresh result", () => {
+  assert.equal(appendDecimal(""), "0.");
+  assert.equal(appendDecimal("Error"), "0.");
+  assert.equal(appendDecimal("Can't divide by 0"), "0.");
+  assert.equal(appendDecimal("24", true), "0.");
+});
+
+test("appendDecimal appends a single dot to the current number", () => {
+  assert.equal(appendDecimal("12"), "12.");
+  assert.equal(appendDecimal("12."), "12.");
+  assert.equal(appendDecimal("12.3"), "12.3");
+});
+
+test("appendDecimal starts 0. after an operator", () => {
+  assert.equal(appendDecimal("12+"), "12+0.");
+  assert.equal(appendDecimal("2*-"), "2*-0.");
+});
+
+test("appendDecimal allows a new decimal after the next operator", () => {
+  assert.equal(appendDecimal("1.5+2"), "1.5+2.");
+  assert.equal(appendDecimal("1.5+2."), "1.5+2.");
+});
+
+test("max expression length blocks further digits and operators", () => {
+  const full = "1".repeat(MAX_EXPRESSION_LENGTH);
+  assert.equal(full.length, 32);
+  assert.equal(appendDigit(full, "9"), full);
+  assert.equal(appendOperator(full, "+"), full);
+  assert.equal(appendDecimal(full), full);
+  assert.equal(appendDigit("1".repeat(31), "9").length, 32);
+});
+
+test("evaluate handles decimal expressions", () => {
+  assert.equal(evaluate("1.5+2.5"), 4);
+  assert.equal(formatResult(evaluate("0.1+0.2")), "0.3");
+  assert.equal(evaluate("10.5/2"), 5.25);
+  assert.equal(evaluate(".5*4"), 2);
+});
+
+test("tokenize and evaluate ignore whitespace", () => {
+  assert.deepEqual(tokenize(" 12 + 3 "), [12, "+", 3]);
+  assert.equal(evaluate("1.5 + 2.5"), 4);
+  assert.equal(evaluate("10 - 2 * 3"), 4);
+});
+
+test("formatResult rejects non-finite values", () => {
+  assert.throws(() => formatResult(NaN), Error);
+  assert.throws(() => formatResult(Infinity), Error);
+  assert.throws(() => formatResult(-Infinity), Error);
 });
