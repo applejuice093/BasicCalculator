@@ -28,16 +28,17 @@ document.addEventListener("DOMContentLoaded", () => {
   /**********************************************************
    * STEP 3: GET ALL NUMBER BUTTONS
    * --------------------------------------------------------
-   * We select buttons inside #keys EXCEPT Calculate, Clear
-   * and Backspace.
+   * We select buttons inside #keys EXCEPT Calculate, Clear,
+   * Backspace and the decimal-point key.
    *
    * CSS selector explanation:
    * #keys button        → all buttons inside #keys
    * :not(#calc)         → exclude Calculate button
    * :not(.wide)         → exclude Clear and Backspace buttons
+   * :not(#decimal)      → exclude the decimal-point button
    **********************************************************/
   const numberButtons = document.querySelectorAll(
-    "#keys button:not(#calc):not(.wide)"
+    "#keys button:not(#calc):not(.wide):not(#decimal)"
   );
 
 
@@ -53,11 +54,27 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
   /**********************************************************
-   * STEP 5: GET THE CALCULATE BUTTON
+   * STEP 5: GET ACTION BUTTONS
    **********************************************************/
   const calcBtn = document.getElementById("calc");
   const clearBtn = document.getElementById("clear");
   const backBtn = document.getElementById("back");
+  const decimalBtn = document.getElementById("decimal");
+
+  if (
+    !display ||
+    !addBtn ||
+    !subBtn ||
+    !mulBtn ||
+    !divBtn ||
+    !calcBtn ||
+    !clearBtn ||
+    !backBtn ||
+    !decimalBtn
+  ) {
+    console.error("Calculator: required DOM elements are missing");
+    return;
+  }
 
 
   /**********************************************************
