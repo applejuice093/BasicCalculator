@@ -127,6 +127,20 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
   /**********************************************************
+   * STEP 8b: DECIMAL POINT
+   * --------------------------------------------------------
+   * Calculator.appendDecimal starts "0." on a fresh display
+   * and blocks a second "." inside the same number.
+   **********************************************************/
+  function addDecimal() {
+    display.value = Calculator.appendDecimal(display.value, justEvaluated);
+    justEvaluated = false;
+  }
+
+  decimalBtn.addEventListener("click", addDecimal);
+
+
+  /**********************************************************
    * STEP 9: CALCULATE RESULT
    * --------------------------------------------------------
    * Calculator.evaluate() (from calculator.js) parses the
@@ -175,7 +189,7 @@ document.addEventListener("DOMContentLoaded", () => {
   /**********************************************************
    * STEP 11: KEYBOARD SUPPORT
    * --------------------------------------------------------
-   * 0-9 and + - * /  → same as clicking the button
+   * 0-9, ., and + - * /  → same as clicking the button
    * Enter or =       → Calculate
    * Backspace        → delete last character
    * Escape or Delete → clear
@@ -189,6 +203,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const key = event.key;
     if (/^[0-9]$/.test(key)) {
       addDigit(key);
+    } else if (key === "." || event.code === "NumpadDecimal") {
+      addDecimal();
     } else if (Calculator.OPERATORS.includes(key)) {
       addOperator(key);
     } else if (key === "Enter" || key === "=") {
