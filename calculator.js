@@ -102,6 +102,9 @@
     for (let i = 1; i < terms.length; i += 2) {
       result = terms[i] === "+" ? result + terms[i + 1] : result - terms[i + 1];
     }
+    if (!Number.isFinite(result)) {
+      throw new Error("Result out of range");
+    }
     return result;
   }
 
@@ -112,6 +115,9 @@
    * @returns {string}
    */
   function formatResult(value) {
+    if (!Number.isFinite(value)) {
+      throw new Error("Non-finite result");
+    }
     return String(parseFloat(value.toPrecision(12)));
   }
 
