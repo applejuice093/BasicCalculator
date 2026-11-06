@@ -22,6 +22,7 @@
   "use strict";
 
   const OPERATORS = "+-*/";
+  const MAX_EXPRESSION_LENGTH = 32;
 
   /** Thrown when an expression divides by zero (eval() returned Infinity). */
   class DivisionByZeroError extends Error {
@@ -135,6 +136,7 @@
    */
   function appendDigit(current, digit, startFresh = false) {
     if (startFresh || isMessage(current)) return digit;
+    if (current.length >= MAX_EXPRESSION_LENGTH) return current;
     return current + digit;
   }
 
@@ -154,8 +156,12 @@
     if (current === "") return operator === "-" ? "-" : "";
 
     const last = current.slice(-1);
-    if (!OPERATORS.includes(last)) return current + operator;
+    if (!OPERATORS.includes(last)) {
+      if (current.length >= MAX_EXPRESSION_LENGTH) return current;
+      return current + operator;
+    }
     if (operator === "-" && (last === "*" || last === "/")) {
+      if (current.length >= MAX_EXPRESSION_LENGTH) return current;
       return current + operator;
     }
 
@@ -202,10 +208,12 @@
 
     const last = current.slice(-1);
     if (OPERATORS.includes(last)) {
+      if (current.length + 2 > MAX_EXPRESSION_LENGTH) return current;
       return current + "0.";
     }
 
     if (currentSegmentHasDecimal(current)) return current;
+    if (current.length >= MAX_EXPRESSION_LENGTH) return current;
     return current + ".";
   }
 
@@ -221,6 +229,7 @@
 
   return {
     OPERATORS,
+    MAX_EXPRESSION_LENGTH,
     DivisionByZeroError,
     tokenize,
     evaluate,
