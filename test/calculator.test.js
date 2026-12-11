@@ -10,6 +10,7 @@ const {
   appendOperator,
   appendDecimal,
   backspace,
+  isMessage,
   MAX_EXPRESSION_LENGTH,
   DivisionByZeroError,
 } = require("../calculator.js");
@@ -185,7 +186,6 @@ test("operator input handles a lone minus and the length limit", () => {
 });
 
 test("isMessage distinguishes expressions from error messages", () => {
-  const { isMessage } = require("../calculator.js");
   assert.equal(isMessage("12+3.5"), false);
   assert.equal(isMessage("-5*2"), false);
   assert.equal(isMessage(""), false);
