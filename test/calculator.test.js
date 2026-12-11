@@ -142,3 +142,10 @@ test("formatResult rejects non-finite values", () => {
   assert.throws(() => formatResult(Infinity), Error);
   assert.throws(() => formatResult(-Infinity), Error);
 });
+
+test("formatResult expands exponential notation to plain decimals", () => {
+  assert.equal(formatResult(evaluate("1/10000000000")), "0.0000000001");
+  assert.equal(formatResult(-0.0000001), "-0.0000001");
+  assert.equal(formatResult(1e21), "1000000000000000000000");
+  assert.equal(formatResult(evaluate("9999999999*999999999999")), "9999999998990000000000");
+});
