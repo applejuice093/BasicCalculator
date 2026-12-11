@@ -149,3 +149,16 @@ test("formatResult expands exponential notation to plain decimals", () => {
   assert.equal(formatResult(1e21), "1000000000000000000000");
   assert.equal(formatResult(evaluate("9999999999*999999999999")), "9999999998990000000000");
 });
+
+test("negative results and negative operands evaluate correctly", () => {
+  assert.equal(evaluate("-5+3"), -2);
+  assert.equal(evaluate("-2*-3"), 6);
+  assert.equal(evaluate("3--2"), 1);
+  assert.equal(formatResult(evaluate("1-2.5")), "-1.5");
+});
+
+test("chained multiplication and division are evaluated left to right", () => {
+  assert.equal(evaluate("100/5/2"), 10);
+  assert.equal(evaluate("2*3*4+1"), 25);
+  assert.equal(evaluate("7-2*3+8/4"), 3);
+});
