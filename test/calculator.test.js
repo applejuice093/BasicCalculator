@@ -10,6 +10,7 @@ const {
   appendOperator,
   appendDecimal,
   backspace,
+  isMessage,
   MAX_EXPRESSION_LENGTH,
   DivisionByZeroError,
 } = require("../calculator.js");
@@ -141,4 +142,53 @@ test("formatResult rejects non-finite values", () => {
   assert.throws(() => formatResult(NaN), Error);
   assert.throws(() => formatResult(Infinity), Error);
   assert.throws(() => formatResult(-Infinity), Error);
+});
+
+test("formatResult expands exponential notation to plain decimals", () => {
+  assert.equal(formatResult(evaluate("1/10000000000")), "0.0000000001");
+  assert.equal(formatResult(-0.0000001), "-0.0000001");
+  assert.equal(formatResult(1e21), "1000000000000000000000");
+  assert.equal(formatResult(evaluate("9999999999*999999999999")), "9999999998990000000000");
+});
+
+test("negative results and negative operands evaluate correctly", () => {
+  assert.equal(evaluate("-5+3"), -2);
+  assert.equal(evaluate("-2*-3"), 6);
+  assert.equal(evaluate("3--2"), 5); // subtracting -2
+  assert.equal(formatResult(evaluate("1-2.5")), "-1.5");
+});
+
+test("chained multiplication and division are evaluated left to right", () => {
+  assert.equal(evaluate("100/5/2"), 10);
+  assert.equal(evaluate("2*3*4+1"), 25);
+  assert.equal(evaluate("7-2*3+8/4"), 3);
+});
+
+test("decimal input rules around negative numbers and length limits", () => {
+  assert.equal(appendDecimal("-"), "-0.");
+  assert.equal(appendDecimal("-1.5"), "-1.5");
+  assert.equal(appendDecimal("2*-3"), "2*-3.");
+  // "0." needs two characters, so it is refused when only one slot is left
+  const almostFull = "1".repeat(MAX_EXPRESSION_LENGTH - 2) + "+";
+  assert.equal(almostFull.length, MAX_EXPRESSION_LENGTH - 1);
+  assert.equal(appendDecimal(almostFull), almostFull);
+});
+
+test("operator input handles a lone minus and the length limit", () => {
+  assert.equal(appendOperator("-", "-"), "-");
+  // The expression is already at the 32-character limit, so the sign is refused
+  const full = "1".repeat(MAX_EXPRESSION_LENGTH - 1) + "*";
+  assert.equal(full.length, MAX_EXPRESSION_LENGTH);
+  assert.equal(appendOperator(full, "-"), full);
+  // ...but one character shorter still accepts the negative sign after "*"
+  const room = "1".repeat(MAX_EXPRESSION_LENGTH - 2) + "*";
+  assert.equal(appendOperator(room, "-"), room + "-");
+});
+
+test("isMessage distinguishes expressions from error messages", () => {
+  assert.equal(isMessage("12+3.5"), false);
+  assert.equal(isMessage("-5*2"), false);
+  assert.equal(isMessage(""), false);
+  assert.equal(isMessage("Error"), true);
+  assert.equal(isMessage("Can't divide by 0"), true);
 });

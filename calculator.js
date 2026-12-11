@@ -111,6 +111,8 @@
   /**
    * Turn a result into display text, hiding binary floating-point
    * noise such as 10/3 = 3.3333333333333335 or 0.1+0.2 = 0.30000000000000004.
+   * Exponential notation is expanded, so 1/10000000000 shows
+   * "0.0000000001" instead of "1e-10".
    * @param {number} value
    * @returns {string}
    */
@@ -118,7 +120,16 @@
     if (!Number.isFinite(value)) {
       throw new Error("Non-finite result");
     }
-    return String(parseFloat(value.toPrecision(12)));
+    const text = String(parseFloat(value.toPrecision(12)));
+    // Very large (>= 1e21) or very small (< 1e-6) numbers stringify in
+    // exponential form ("1e-10"). Show plain decimal notation instead.
+    if (/e/i.test(text)) {
+      return parseFloat(text).toLocaleString("en-US", {
+        useGrouping: false,
+        maximumFractionDigits: 100,
+      });
+    }
+    return text;
   }
 
   /**

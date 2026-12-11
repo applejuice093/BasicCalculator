@@ -12,10 +12,12 @@ JavaScript with no frameworks and no build step.
 - Expressions are capped at **32 characters** so the display cannot grow forever
 - **C** clears the display and **⌫** deletes the last character
 - Keyboard support: `0`-`9`, `.` (including NumpadDecimal), `+ - * /`,
-  `Enter` or `=` to calculate, `Backspace` to delete, `Escape` to clear
+  `Enter` or `=` to calculate, `Backspace` to delete, `Escape` or `Delete` to clear
 - Friendly errors: `Can't divide by 0` and `Error` for incomplete expressions
 - Results are rounded so `10/3` shows `3.33333333333`, not
   `3.3333333333333335`
+- Very large or very small results are shown as plain decimals
+  (`1/10000000000` shows `0.0000000001`, not `1e-10`)
 - Scales down on small phone screens
 - Keypad buttons use `type="button"` and visible `:focus-visible` outlines
 
@@ -40,7 +42,7 @@ There is nothing to install. Either:
 | `Calc.css` | Styling, focus outlines and the small-screen layout |
 | `calculator.js` | Pure calculation logic (parsing, evaluating, input rules). No DOM code, so it can be tested in Node |
 | `Calc.js` | Connects the buttons and keyboard to `calculator.js` and updates the display |
-| `test/calculator.test.js` | Unit tests for `calculator.js` (21 tests) |
+| `test/calculator.test.js` | Unit tests for `calculator.js` (27 tests) |
 | `LICENSE` | MIT License |
 
 ## How it works
@@ -63,4 +65,21 @@ The tests use Node's built-in test runner, so no packages are needed
 npm test
 ```
 
-All **21** tests should pass.
+All **27** tests should pass.
+
+To run the file directly: `node --test test/calculator.test.js`.
+
+## Keyboard shortcuts
+
+| Key | Action |
+| --- | --- |
+| `0` - `9` | Enter a digit |
+| `.` | Enter a decimal point (once per number) |
+| `+` `-` `*` `/` | Enter an operator (`-` can also start a negative number) |
+| `Enter` or `=` | Calculate the result |
+| `Backspace` | Delete the last character |
+| `Escape` or `Delete` | Clear the display |
+
+## License
+
+[MIT](LICENSE)

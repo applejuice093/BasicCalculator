@@ -2,6 +2,18 @@
   "name": "basic-calculator",
   "version": "1.0.0",
   "description": "A small browser calculator built with plain HTML, CSS and JavaScript.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/applejuice093/BasicCalculator.git"
+  },
+  "keywords": [
+    "calculator",
+    "javascript",
+    "html",
+    "css",
+    "no-dependencies"
+  ],
   "private": true,
   "scripts": {
     "start": "python3 -m http.server 8000",
