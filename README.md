@@ -12,10 +12,12 @@ JavaScript with no frameworks and no build step.
 - Expressions are capped at **32 characters** so the display cannot grow forever
 - **C** clears the display and **⌫** deletes the last character
 - Keyboard support: `0`-`9`, `.` (including NumpadDecimal), `+ - * /`,
-  `Enter` or `=` to calculate, `Backspace` to delete, `Escape` to clear
+  `Enter` or `=` to calculate, `Backspace` to delete, `Escape` or `Delete` to clear
 - Friendly errors: `Can't divide by 0` and `Error` for incomplete expressions
 - Results are rounded so `10/3` shows `3.33333333333`, not
   `3.3333333333333335`
+- Very large or very small results are shown as plain decimals
+  (`1/10000000000` shows `0.0000000001`, not `1e-10`)
 - Scales down on small phone screens
 - Keypad buttons use `type="button"` and visible `:focus-visible` outlines
 
