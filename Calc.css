@@ -15,7 +15,7 @@ body {
     position: relative;
 }
 
-/* HEADER */
+/* HEADER (an <h1>, so reset the browser's default heading margin) */
 #head {
     width: 250px;
     height: 50px;
