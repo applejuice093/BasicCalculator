@@ -40,7 +40,7 @@ There is nothing to install. Either:
 | `Calc.css` | Styling, focus outlines and the small-screen layout |
 | `calculator.js` | Pure calculation logic (parsing, evaluating, input rules). No DOM code, so it can be tested in Node |
 | `Calc.js` | Connects the buttons and keyboard to `calculator.js` and updates the display |
-| `test/calculator.test.js` | Unit tests for `calculator.js` (21 tests) |
+| `test/calculator.test.js` | Unit tests for `calculator.js` (27 tests) |
 | `LICENSE` | MIT License |
 
 ## How it works
@@ -63,4 +63,21 @@ The tests use Node's built-in test runner, so no packages are needed
 npm test
 ```
 
-All **21** tests should pass.
+All **27** tests should pass.
+
+To run the file directly: `node --test test/calculator.test.js`.
+
+## Keyboard shortcuts
+
+| Key | Action |
+| --- | --- |
+| `0` - `9` | Enter a digit |
+| `.` | Enter a decimal point (once per number) |
+| `+` `-` `*` `/` | Enter an operator (`-` can also start a negative number) |
+| `Enter` or `=` | Calculate the result |
+| `Backspace` | Delete the last character |
+| `Escape` or `Delete` | Clear the display |
+
+## License
+
+[MIT](LICENSE)
