@@ -166,3 +166,31 @@ button:focus-visible {
     white-space: nowrap;
     border: 0;
 }
+
+/* Very narrow phones (for example 320px wide) */
+@media (max-width: 320px) {
+    #main {
+        zoom: 0.62;
+        margin: 20px auto;
+    }
+}
+
+/* Short landscape screens: reduce the empty space above the calculator */
+@media (max-height: 600px) {
+    #main {
+        margin-top: 16px;
+        margin-bottom: 16px;
+    }
+}
+
+/* Improve visibility of keyboard focus in Windows high-contrast mode */
+@media (forced-colors: active) {
+    button:focus-visible,
+    #res:focus-visible {
+        outline: 3px solid Highlight;
+    }
+
+    button {
+        border: 1px solid ButtonText;
+    }
+}
