@@ -192,3 +192,11 @@ test("isMessage distinguishes expressions from error messages", () => {
   assert.equal(isMessage("Error"), true);
   assert.equal(isMessage("Can't divide by 0"), true);
 });
+
+test("formatResult does not turn extremely small non-zero values into zero", () => {
+  assert.equal(formatResult(1e-101), "0." + "0".repeat(100) + "1");
+  assert.equal(formatResult(-1.5e-110), "-0." + "0".repeat(109) + "15");
+  assert.equal(formatResult(1.2345e21), "1234500000000000000000");
+  const tiny = evaluate("0.0000000001*0.0000000001");
+  assert.equal(Number(formatResult(tiny)), 1e-20);
+});

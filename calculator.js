@@ -124,10 +124,19 @@
     // Very large (>= 1e21) or very small (< 1e-6) numbers stringify in
     // exponential form ("1e-10"). Show plain decimal notation instead.
     if (/e/i.test(text)) {
-      return parseFloat(text).toLocaleString("en-US", {
-        useGrouping: false,
-        maximumFractionDigits: 100,
-      });
+      // Expand the digits directly: toLocaleString() only supports up to
+      // 100 fractional digits and would turn values like 1e-110 into 0.
+      const [mantissa, exponentText] = text.split("e");
+      const exponent = Number(exponentText);
+      const sign = mantissa.startsWith("-") ? "-" : "";
+      const digits = mantissa.replace("-", "").replace(".", "");
+      if (exponent < 0) {
+        return sign + "0." + "0".repeat(-exponent - 1) + digits;
+      }
+      const zeros = exponent - (digits.length - 1);
+      if (zeros >= 0) return sign + digits + "0".repeat(zeros);
+      const point = digits.length + zeros;
+      return sign + digits.slice(0, point) + "." + digits.slice(point);
     }
     return text;
   }
