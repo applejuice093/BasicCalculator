@@ -207,3 +207,29 @@ test("tokenize and evaluate reject inputs that are not strings", () => {
     assert.throws(() => evaluate(bad), TypeError);
   }
 });
+
+test("operators can continue a calculation from a long result", () => {
+  const long = formatResult(1e40);
+  assert.ok(long.length > MAX_EXPRESSION_LENGTH);
+  assert.equal(appendOperator(long, "+"), long);
+  assert.equal(appendOperator(long, "+", true), long + "+");
+  assert.equal(appendOperator("Error", "+", true), "Error");
+  assert.equal(appendDecimal(long, false), long);
+});
+
+test("long results allow digits, decimals and further operators afterwards", () => {
+  const { editContinuedResult } = require("../calculator.js");
+  const long = formatResult(1e40);
+  let text = appendOperator(long, "*", true);
+  text = editContinuedResult(text, long, s => appendOperator(s, "-"));
+  text = editContinuedResult(text, long, s => appendDecimal(s));
+  text = editContinuedResult(text, long, s => appendDigit(s, "5"));
+  assert.equal(text, long + "*-0.5");
+
+  text = long + "+";
+  for (let i = 0; i < 40; i++) {
+    text = editContinuedResult(text, long, s => appendDigit(s, "2"));
+  }
+  assert.equal(text.length, long.length + MAX_EXPRESSION_LENGTH - 1);
+  assert.equal(editContinuedResult("12", "", s => appendDigit(s, "3")), "123");
+});

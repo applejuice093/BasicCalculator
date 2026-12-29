@@ -89,9 +89,12 @@ document.addEventListener("DOMContentLoaded", () => {
    * shows the answer of the last calculation.
    **********************************************************/
   let justEvaluated = false;
+  let continuedResult = "";
 
   function addDigit(digit) {
-    display.value = Calculator.appendDigit(display.value, digit, justEvaluated);
+    display.value = Calculator.editContinuedResult(display.value, continuedResult,
+      text => Calculator.appendDigit(text, digit, justEvaluated));
+    if (justEvaluated) continuedResult = "";
     justEvaluated = false;
   }
 
@@ -112,7 +115,21 @@ document.addEventListener("DOMContentLoaded", () => {
    * so "24" then "+" continues with "24+".
    **********************************************************/
   function addOperator(operator) {
-    display.value = Calculator.appendOperator(display.value, operator);
+    const previous = display.value;
+    const next = Calculator.editContinuedResult(previous, continuedResult,
+      text => Calculator.appendOperator(text, operator, justEvaluated));
+    // An ignored operator leaves a previous result unchanged.
+    if (next === previous && justEvaluated) return;
+    // Give the next part of a continued calculation its own input allowance,
+    // even when the previous result already uses most of the 32 characters.
+    if (
+      justEvaluated &&
+      next !== previous &&
+      !Calculator.isMessage(previous)
+    ) {
+      continuedResult = previous;
+    }
+    display.value = next;
     justEvaluated = false;
   }
 
@@ -133,7 +150,9 @@ document.addEventListener("DOMContentLoaded", () => {
    * and blocks a second "." inside the same number.
    **********************************************************/
   function addDecimal() {
-    display.value = Calculator.appendDecimal(display.value, justEvaluated);
+    display.value = Calculator.editContinuedResult(display.value, continuedResult,
+      text => Calculator.appendDecimal(text, justEvaluated));
+    if (justEvaluated) continuedResult = "";
     justEvaluated = false;
   }
 
@@ -163,6 +182,7 @@ document.addEventListener("DOMContentLoaded", () => {
           : "Error";
     }
     justEvaluated = true;
+    continuedResult = "";
   });
 
 
@@ -175,11 +195,13 @@ document.addEventListener("DOMContentLoaded", () => {
   function clearDisplay() {
     display.value = "";
     justEvaluated = false;
+    continuedResult = "";
   }
 
   function deleteLast() {
     display.value = Calculator.backspace(display.value);
     justEvaluated = false;
+    if (display.value.length <= continuedResult.length) continuedResult = "";
   }
 
   clearBtn.addEventListener("click", clearDisplay);

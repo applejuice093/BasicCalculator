@@ -178,15 +178,18 @@
    * → ignored after an error message
    * @param {string} current display text
    * @param {string} operator one of + - * /
+   * @param {boolean} [afterResult] true when the display shows a calculated result
    * @returns {string}
    */
-  function appendOperator(current, operator) {
+  function appendOperator(current, operator, afterResult = false) {
     if (isMessage(current)) return current;
     if (current === "") return operator === "-" ? "-" : "";
 
     const last = current.slice(-1);
     if (!OPERATORS.includes(last)) {
-      if (current.length >= MAX_EXPRESSION_LENGTH) return current;
+      // Results can be longer than 32 characters (very large or tiny numbers).
+      // Still allow a following operator so the user can continue calculating.
+      if (!afterResult && current.length >= MAX_EXPRESSION_LENGTH) return current;
       return current + operator;
     }
     if (operator === "-" && (last === "*" || last === "/")) {
@@ -256,6 +259,27 @@
     return isMessage(current) ? "" : current.slice(0, -1);
   }
 
+  /**
+   * Apply an input rule to an expression continuing a long calculated result.
+   * The previous result is represented by one placeholder digit, so the
+   * characters entered after it still have the normal 32-character allowance.
+   * @param {string} current
+   * @param {string} retained previous result at the start of current
+   * @param {(text: string) => string} apply
+   * @returns {string}
+   */
+  function editContinuedResult(current, retained, apply) {
+    if (
+      !retained ||
+      current.length <= retained.length ||
+      !current.startsWith(retained)
+    ) {
+      return apply(current);
+    }
+    const suffix = current.slice(retained.length);
+    return retained + apply("1" + suffix).slice(1);
+  }
+
   return {
     OPERATORS,
     MAX_EXPRESSION_LENGTH,
@@ -268,5 +292,6 @@
     appendOperator,
     appendDecimal,
     backspace,
+    editContinuedResult,
   };
 });
