@@ -227,9 +227,22 @@ document.addEventListener("DOMContentLoaded", () => {
       addDigit(key);
     } else if (key === "." || event.code === "NumpadDecimal") {
       addDecimal();
-    } else if (Calculator.OPERATORS.includes(key)) {
+    } else if (key.length === 1 && Calculator.OPERATORS.includes(key)) {
       addOperator(key);
     } else if (key === "Enter" || key === "=") {
+      // When a keyboard user tabs to a button, Enter activates that button
+      // (for example Clear). Otherwise Enter calculates as usual.
+      const target = event.target;
+      if (
+        key === "Enter" &&
+        target &&
+        target.tagName === "BUTTON" &&
+        target !== calcBtn &&
+        typeof target.matches === "function" &&
+        target.matches(":focus-visible")
+      ) {
+        return;
+      }
       calcBtn.click();
     } else if (key === "Backspace") {
       deleteLast();
