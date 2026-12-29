@@ -200,3 +200,10 @@ test("formatResult does not turn extremely small non-zero values into zero", () 
   const tiny = evaluate("0.0000000001*0.0000000001");
   assert.equal(Number(formatResult(tiny)), 1e-20);
 });
+
+test("tokenize and evaluate reject inputs that are not strings", () => {
+  for (const bad of [null, undefined, 12, ["1", "+", "2"], {}]) {
+    assert.throws(() => tokenize(bad), TypeError);
+    assert.throws(() => evaluate(bad), TypeError);
+  }
+});

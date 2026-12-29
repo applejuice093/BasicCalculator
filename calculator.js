@@ -40,6 +40,9 @@
    * @returns {Array<number|string>} numbers and operator characters
    */
   function tokenize(expression) {
+    if (typeof expression !== "string") {
+      throw new TypeError("Expression must be a string");
+    }
     const tokens = [];
     let i = 0;
     const text = String(expression).replace(/\s+/g, "");
