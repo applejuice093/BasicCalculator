@@ -227,6 +227,35 @@ document.addEventListener("DOMContentLoaded", () => {
   backBtn.addEventListener("click", deleteLast);
 
 
+  // Replace the display with a pasted expression only if it is valid.
+  document.addEventListener("paste", event => {
+    const clipboard = event.clipboardData;
+    if (!clipboard) return;
+    const text = Calculator.normalizePaste(clipboard.getData("text/plain"));
+    if (text === null) return;
+    event.preventDefault();
+    display.value = text;
+    justEvaluated = false;
+    continuedResult = "";
+    failedExpression = "";
+    failedContinuation = "";
+  });
+
+  // Copy the whole display when Ctrl/Cmd+C is pressed and no text is selected.
+  document.addEventListener("copy", event => {
+    if (!event.clipboardData || !display.value) return;
+    const selection = window.getSelection();
+    if (selection && selection.toString()) return;
+    if (
+      document.activeElement === display &&
+      display.selectionStart !== display.selectionEnd
+    ) {
+      return;
+    }
+    event.clipboardData.setData("text/plain", display.value);
+    event.preventDefault();
+  });
+
   /**********************************************************
    * STEP 11: KEYBOARD SUPPORT
    * --------------------------------------------------------

@@ -233,3 +233,13 @@ test("long results allow digits, decimals and further operators afterwards", () 
   assert.equal(text.length, long.length + MAX_EXPRESSION_LENGTH - 1);
   assert.equal(editContinuedResult("12", "", s => appendDigit(s, "3")), "123");
 });
+
+test("pasted expressions are normalized and invalid clipboard text is rejected", () => {
+  const { normalizePaste } = require("../calculator.js");
+  assert.equal(normalizePaste(" 12 × 3 ÷ 2\n"), "12*3/2");
+  assert.equal(normalizePaste("−4+"), "-4+");
+  assert.equal(normalizePaste("5/0"), "5/0");
+  for (const bad of [null, "", "alert(1)", "1..2", "+", "-", "1".repeat(33)]) {
+    assert.equal(normalizePaste(bad), null);
+  }
+});

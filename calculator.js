@@ -280,6 +280,32 @@
     return retained + apply("1" + suffix).slice(1);
   }
 
+  /**
+   * Validate a pasted expression and return display-ready text.
+   * Trailing operators are allowed so the user can continue typing.
+   * @param {string} pasted
+   * @returns {string|null} null when the clipboard does not contain valid input
+   */
+  function normalizePaste(pasted) {
+    if (typeof pasted !== "string") return null;
+    const text = pasted
+      .replace(/\s+/g, "")
+      .replace(/×/g, "*")
+      .replace(/÷/g, "/")
+      .replace(/−/g, "-");
+    if (!text || text.length > MAX_EXPRESSION_LENGTH) return null;
+    try {
+      const tokens = tokenize(text);
+      // A parsed trailing operator can be completed with a dummy number.
+      if (typeof tokens[tokens.length - 1] === "string") evaluate(text + "1");
+      else evaluate(text);
+    } catch (error) {
+      // Division by zero is still a well-formed expression the user may edit.
+      if (!(error instanceof DivisionByZeroError)) return null;
+    }
+    return text;
+  }
+
   return {
     OPERATORS,
     MAX_EXPRESSION_LENGTH,
@@ -293,5 +319,6 @@
     appendDecimal,
     backspace,
     editContinuedResult,
+    normalizePaste,
   };
 });
