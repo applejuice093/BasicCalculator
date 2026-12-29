@@ -90,6 +90,8 @@ document.addEventListener("DOMContentLoaded", () => {
    **********************************************************/
   let justEvaluated = false;
   let continuedResult = "";
+  let failedExpression = "";
+  let failedContinuation = "";
 
   function addDigit(digit) {
     display.value = Calculator.editContinuedResult(display.value, continuedResult,
@@ -172,10 +174,17 @@ document.addEventListener("DOMContentLoaded", () => {
    * try/catch shows "Error" if the expression is invalid
    **********************************************************/
   calcBtn.addEventListener("click", () => {
+    const expression = display.value;
     try {
-      const result = Calculator.evaluate(display.value);
+      const result = Calculator.evaluate(expression);
       display.value = Calculator.formatResult(result);
+      failedExpression = "";
+      failedContinuation = "";
     } catch (error) {
+      if (!Calculator.isMessage(expression)) {
+        failedExpression = expression;
+        failedContinuation = continuedResult;
+      }
       display.value =
         error instanceof Calculator.DivisionByZeroError
           ? "Can't divide by 0"
@@ -196,10 +205,20 @@ document.addEventListener("DOMContentLoaded", () => {
     display.value = "";
     justEvaluated = false;
     continuedResult = "";
+    failedExpression = "";
+    failedContinuation = "";
   }
 
   function deleteLast() {
-    display.value = Calculator.backspace(display.value);
+    // Backspace after an error restores the expression so it can be corrected.
+    if (Calculator.isMessage(display.value) && failedExpression) {
+      display.value = failedExpression;
+      continuedResult = failedContinuation;
+    } else {
+      display.value = Calculator.backspace(display.value);
+    }
+    failedExpression = "";
+    failedContinuation = "";
     justEvaluated = false;
     if (display.value.length <= continuedResult.length) continuedResult = "";
   }
