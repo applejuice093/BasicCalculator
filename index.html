@@ -21,8 +21,12 @@
         id="res"
         readonly
         aria-label="Calculator display"
-        aria-live="polite"
+        autocomplete="off"
+        spellcheck="false"
       />
+      <!-- Input values are not reliably announced by screen readers;
+           use a separate live region for results and errors. -->
+      <div id="announcement" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></div>
 
       <!-- KEYPAD WRAPPER -->
       <div id="keypad" role="group" aria-label="Calculator keypad">

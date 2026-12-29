@@ -192,6 +192,15 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     justEvaluated = true;
     continuedResult = "";
+    const announcement = document.getElementById("announcement");
+    if (announcement) {
+      const message = Calculator.isMessage(display.value)
+        ? display.value
+        : "Result: " + display.value;
+      // Changing the text announces repeated identical results as well.
+      announcement.textContent =
+        announcement.textContent === message ? message + "\u00a0" : message;
+    }
   });
 
 
