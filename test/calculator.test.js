@@ -192,3 +192,54 @@ test("isMessage distinguishes expressions from error messages", () => {
   assert.equal(isMessage("Error"), true);
   assert.equal(isMessage("Can't divide by 0"), true);
 });
+
+test("formatResult does not turn extremely small non-zero values into zero", () => {
+  assert.equal(formatResult(1e-101), "0." + "0".repeat(100) + "1");
+  assert.equal(formatResult(-1.5e-110), "-0." + "0".repeat(109) + "15");
+  assert.equal(formatResult(1.2345e21), "1234500000000000000000");
+  const tiny = evaluate("0.0000000001*0.0000000001");
+  assert.equal(Number(formatResult(tiny)), 1e-20);
+});
+
+test("tokenize and evaluate reject inputs that are not strings", () => {
+  for (const bad of [null, undefined, 12, ["1", "+", "2"], {}]) {
+    assert.throws(() => tokenize(bad), TypeError);
+    assert.throws(() => evaluate(bad), TypeError);
+  }
+});
+
+test("operators can continue a calculation from a long result", () => {
+  const long = formatResult(1e40);
+  assert.ok(long.length > MAX_EXPRESSION_LENGTH);
+  assert.equal(appendOperator(long, "+"), long);
+  assert.equal(appendOperator(long, "+", true), long + "+");
+  assert.equal(appendOperator("Error", "+", true), "Error");
+  assert.equal(appendDecimal(long, false), long);
+});
+
+test("long results allow digits, decimals and further operators afterwards", () => {
+  const { editContinuedResult } = require("../calculator.js");
+  const long = formatResult(1e40);
+  let text = appendOperator(long, "*", true);
+  text = editContinuedResult(text, long, s => appendOperator(s, "-"));
+  text = editContinuedResult(text, long, s => appendDecimal(s));
+  text = editContinuedResult(text, long, s => appendDigit(s, "5"));
+  assert.equal(text, long + "*-0.5");
+
+  text = long + "+";
+  for (let i = 0; i < 40; i++) {
+    text = editContinuedResult(text, long, s => appendDigit(s, "2"));
+  }
+  assert.equal(text.length, long.length + MAX_EXPRESSION_LENGTH - 1);
+  assert.equal(editContinuedResult("12", "", s => appendDigit(s, "3")), "123");
+});
+
+test("pasted expressions are normalized and invalid clipboard text is rejected", () => {
+  const { normalizePaste } = require("../calculator.js");
+  assert.equal(normalizePaste(" 12 × 3 ÷ 2\n"), "12*3/2");
+  assert.equal(normalizePaste("−4+"), "-4+");
+  assert.equal(normalizePaste("5/0"), "5/0");
+  for (const bad of [null, "", "alert(1)", "1..2", "+", "-", "1".repeat(33)]) {
+    assert.equal(normalizePaste(bad), null);
+  }
+});

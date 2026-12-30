@@ -89,9 +89,14 @@ document.addEventListener("DOMContentLoaded", () => {
    * shows the answer of the last calculation.
    **********************************************************/
   let justEvaluated = false;
+  let continuedResult = "";
+  let failedExpression = "";
+  let failedContinuation = "";
 
   function addDigit(digit) {
-    display.value = Calculator.appendDigit(display.value, digit, justEvaluated);
+    display.value = Calculator.editContinuedResult(display.value, continuedResult,
+      text => Calculator.appendDigit(text, digit, justEvaluated));
+    if (justEvaluated) continuedResult = "";
     justEvaluated = false;
   }
 
@@ -112,7 +117,21 @@ document.addEventListener("DOMContentLoaded", () => {
    * so "24" then "+" continues with "24+".
    **********************************************************/
   function addOperator(operator) {
-    display.value = Calculator.appendOperator(display.value, operator);
+    const previous = display.value;
+    const next = Calculator.editContinuedResult(previous, continuedResult,
+      text => Calculator.appendOperator(text, operator, justEvaluated));
+    // An ignored operator leaves a previous result unchanged.
+    if (next === previous && justEvaluated) return;
+    // Give the next part of a continued calculation its own input allowance,
+    // even when the previous result already uses most of the 32 characters.
+    if (
+      justEvaluated &&
+      next !== previous &&
+      !Calculator.isMessage(previous)
+    ) {
+      continuedResult = previous;
+    }
+    display.value = next;
     justEvaluated = false;
   }
 
@@ -133,7 +152,9 @@ document.addEventListener("DOMContentLoaded", () => {
    * and blocks a second "." inside the same number.
    **********************************************************/
   function addDecimal() {
-    display.value = Calculator.appendDecimal(display.value, justEvaluated);
+    display.value = Calculator.editContinuedResult(display.value, continuedResult,
+      text => Calculator.appendDecimal(text, justEvaluated));
+    if (justEvaluated) continuedResult = "";
     justEvaluated = false;
   }
 
@@ -153,16 +174,33 @@ document.addEventListener("DOMContentLoaded", () => {
    * try/catch shows "Error" if the expression is invalid
    **********************************************************/
   calcBtn.addEventListener("click", () => {
+    const expression = display.value;
     try {
-      const result = Calculator.evaluate(display.value);
+      const result = Calculator.evaluate(expression);
       display.value = Calculator.formatResult(result);
+      failedExpression = "";
+      failedContinuation = "";
     } catch (error) {
+      if (!Calculator.isMessage(expression)) {
+        failedExpression = expression;
+        failedContinuation = continuedResult;
+      }
       display.value =
         error instanceof Calculator.DivisionByZeroError
           ? "Can't divide by 0"
           : "Error";
     }
     justEvaluated = true;
+    continuedResult = "";
+    const announcement = document.getElementById("announcement");
+    if (announcement) {
+      const message = Calculator.isMessage(display.value)
+        ? display.value
+        : "Result: " + display.value;
+      // Changing the text announces repeated identical results as well.
+      announcement.textContent =
+        announcement.textContent === message ? message + "\u00a0" : message;
+    }
   });
 
 
@@ -175,16 +213,57 @@ document.addEventListener("DOMContentLoaded", () => {
   function clearDisplay() {
     display.value = "";
     justEvaluated = false;
+    continuedResult = "";
+    failedExpression = "";
+    failedContinuation = "";
   }
 
   function deleteLast() {
-    display.value = Calculator.backspace(display.value);
+    // Backspace after an error restores the expression so it can be corrected.
+    if (Calculator.isMessage(display.value) && failedExpression) {
+      display.value = failedExpression;
+      continuedResult = failedContinuation;
+    } else {
+      display.value = Calculator.backspace(display.value);
+    }
+    failedExpression = "";
+    failedContinuation = "";
     justEvaluated = false;
+    if (display.value.length <= continuedResult.length) continuedResult = "";
   }
 
   clearBtn.addEventListener("click", clearDisplay);
   backBtn.addEventListener("click", deleteLast);
 
+
+  // Replace the display with a pasted expression only if it is valid.
+  document.addEventListener("paste", event => {
+    const clipboard = event.clipboardData;
+    if (!clipboard) return;
+    const text = Calculator.normalizePaste(clipboard.getData("text/plain"));
+    if (text === null) return;
+    event.preventDefault();
+    display.value = text;
+    justEvaluated = false;
+    continuedResult = "";
+    failedExpression = "";
+    failedContinuation = "";
+  });
+
+  // Copy the whole display when Ctrl/Cmd+C is pressed and no text is selected.
+  document.addEventListener("copy", event => {
+    if (!event.clipboardData || !display.value) return;
+    const selection = window.getSelection();
+    if (selection && selection.toString()) return;
+    if (
+      document.activeElement === display &&
+      display.selectionStart !== display.selectionEnd
+    ) {
+      return;
+    }
+    event.clipboardData.setData("text/plain", display.value);
+    event.preventDefault();
+  });
 
   /**********************************************************
    * STEP 11: KEYBOARD SUPPORT
@@ -205,9 +284,22 @@ document.addEventListener("DOMContentLoaded", () => {
       addDigit(key);
     } else if (key === "." || event.code === "NumpadDecimal") {
       addDecimal();
-    } else if (Calculator.OPERATORS.includes(key)) {
+    } else if (key.length === 1 && Calculator.OPERATORS.includes(key)) {
       addOperator(key);
     } else if (key === "Enter" || key === "=") {
+      // When a keyboard user tabs to a button, Enter activates that button
+      // (for example Clear). Otherwise Enter calculates as usual.
+      const target = event.target;
+      if (
+        key === "Enter" &&
+        target &&
+        target.tagName === "BUTTON" &&
+        target !== calcBtn &&
+        typeof target.matches === "function" &&
+        target.matches(":focus-visible")
+      ) {
+        return;
+      }
       calcBtn.click();
     } else if (key === "Backspace") {
       deleteLast();
